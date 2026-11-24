@@ -1,6 +1,7 @@
 ---
 title: Push paid orders to QuickBooks
 tags: quickbooks, accounting, invoice, orders, bookkeeping, oauth, push
+page: admin/settings/quickbooks
 ---
 
 **QuickBooks** connects your shop to your QuickBooks account. A **Push to QuickBooks** button on each paid order creates a sales invoice there. It creates a posted invoice.
