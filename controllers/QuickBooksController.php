@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\QuickBooks\Controllers;
 
+use Osmium\Core\Library\Header;
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\QuickBooks\Models\QuickBooksConfig;
 use Osmium\Services\QuickBooks\Models\QuickBooksService;
@@ -63,7 +65,7 @@ class QuickBooksController extends AdminController
         $state = \bin2hex(\random_bytes(16));
         $_SESSION[self::STATE_SESSION_KEY] = $state;
 
-        $this->osmium->header->redirect(targetURL: $this->quickbooks()->getAuthorizationUrl(state: $state));
+        $this->header()->redirect(targetURL: $this->quickbooks()->getAuthorizationUrl(state: $state));
     }
 
     /**
@@ -182,7 +184,7 @@ class QuickBooksController extends AdminController
 
     private function quickbooks(): QuickBooksService
     {
-        return QuickBooksConfig::buildService($this->osmium->dataSource);
+        return QuickBooksConfig::buildService($this->database());
     }
 
     private function suggestedRedirectUri(): string
@@ -196,5 +198,27 @@ class QuickBooksController extends AdminController
     {
         $_SESSION[self::FLASH_KEY] = ['type' => $type, 'text' => $text];
         $this->redirect('settings/quickbooks/');
+    }
+
+    private function database(): OsmiumPDO
+    {
+        $database = $this->osmium->dataSource;
+        $isMissing = $database === null;
+        if ($isMissing) {
+            throw new \LogicException('Database is not available.');
+        }
+
+        return $database;
+    }
+
+    private function header(): Header
+    {
+        $header = $this->osmium->header;
+        $isMissing = $header === null;
+        if ($isMissing) {
+            throw new \LogicException('Header is not available.');
+        }
+
+        return $header;
     }
 }

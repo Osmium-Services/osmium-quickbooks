@@ -271,7 +271,8 @@ class QuickBooksService
      */
     private function cleanDisplayName(string $name): string
     {
-        $cleaned = \trim(\preg_replace('/[:\t\r\n]+/', ' ', $name));
+        $collapsed = \preg_replace('/[:\t\r\n]+/', ' ', $name);
+        $cleaned = \trim($collapsed ?? $name);
 
         return \mb_substr($cleaned, 0, 450);
     }
