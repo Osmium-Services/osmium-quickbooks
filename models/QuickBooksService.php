@@ -71,6 +71,7 @@ class QuickBooksService
      *
      * QuickBooks sends the company (realm) ID back on the redirect alongside
      * the code, rather than from a separate connections call.
+     * @return array<string, mixed>
      */
     public function completeAuthorization(string $code, string $realmId): array
     {
@@ -95,6 +96,7 @@ class QuickBooksService
 
     /**
      * The currently connected company, or null if never connected.
+     * @return array<string, mixed>|null
      */
     public function getConnection(): ?array
     {
@@ -120,6 +122,7 @@ class QuickBooksService
      * every refresh, so the new one must be saved or the connection is lost.
      *
      * @throws \Exception If QuickBooks has never been connected
+     * @return array<string, mixed>
      */
     private function ensureValidAccessToken(): array
     {
@@ -179,6 +182,8 @@ class QuickBooksService
 
     /**
      * Exchange a code or refresh token for a new access/refresh token pair.
+     * @param array<string, mixed> $parameters
+     * @return array<string, mixed>
      */
     private function requestToken(array $parameters): array
     {
@@ -284,8 +289,8 @@ class QuickBooksService
      * Create a sales invoice for a customer. QuickBooks has no draft/authorised
      * distinction through the API: the invoice is posted as soon as it's created.
      *
-     * @param array $lineItems Each item: ['description', 'quantity', 'unitAmount', 'itemId', 'taxCodeId']
-     * @return array ['invoiceId', 'invoiceNumber']
+     * @param list<array<string, mixed>> $lineItems Each item: ['description', 'quantity', 'unitAmount', 'itemId', 'taxCodeId']
+     * @return array<string, mixed> ['invoiceId', 'invoiceNumber']
      */
     public function createInvoice(
         string $customerId,
@@ -340,6 +345,7 @@ class QuickBooksService
 
     /**
      * Confirm the connection still works by fetching the company.
+     * @return array<string, mixed>
      */
     public function testConnection(): array
     {
@@ -368,6 +374,8 @@ class QuickBooksService
      * the access token first if it's about to expire.
      *
      * @throws \Exception On curl failure, malformed JSON, or an API error
+     * @param array<string, mixed>|null $body
+     * @return array<string, mixed>
      */
     private function callApi(string $method, string $path, ?array $body = null): array
     {
@@ -382,6 +390,10 @@ class QuickBooksService
         );
     }
 
+    /**
+     * @param array<string, mixed>|null $body
+     * @return array<string, mixed>
+     */
     private function request(string $method, string $path, string $accessToken, string $realmId, ?array $body = null): array
     {
         $host = $this->sandbox ? self::API_HOST_SANDBOX : self::API_HOST_LIVE;
@@ -434,6 +446,7 @@ class QuickBooksService
     /**
      * QuickBooks reports failures as a Fault with a list of Errors, each with
      * a short Message and a more useful Detail.
+     * @param array<string, mixed>|null $decoded
      */
     private function extractErrorMessage(?array $decoded): ?string
     {
