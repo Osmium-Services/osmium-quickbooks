@@ -204,6 +204,7 @@ class QuickBooksService
         $curlError = \curl_error($ch);
 
         if ($curlError) throw new \Exception("QuickBooks token request curl error: {$curlError}");
+        if (!\is_string($response)) throw new \Exception('QuickBooks token request returned no response');
 
         $decoded = \json_decode(json: $response, associative: true);
 
@@ -405,6 +406,7 @@ class QuickBooksService
             'Accept: application/json',
         ];
 
+        /** @var array<int, mixed> $options */
         $options = [
             CURLOPT_URL => $url,
             CURLOPT_CUSTOMREQUEST => $method,
@@ -428,6 +430,7 @@ class QuickBooksService
         $curlError = \curl_error($ch);
 
         if ($curlError) throw new \Exception("QuickBooks API curl error: {$curlError}");
+        if (!\is_string($response)) throw new \Exception('QuickBooks API returned no response');
 
         $decoded = \json_decode(json: $response, associative: true);
 
